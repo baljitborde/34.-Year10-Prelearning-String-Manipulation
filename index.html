@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>String Manipulation in Python – Year 10 Pre-learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* ── hidden radio inputs ── */
+input[type="radio"]{ position:absolute; opacity:0; width:0; height:0; pointer-events:none; }
+
+/* ── MCQ option labels ── */
+label.opt{
+  display:block; font-family:'Lato',sans-serif; font-size:14pt;
+  padding:11px 18px; border:2px solid #d0d0d0; border-radius:6px;
+  background:#ffffff; color:#333333; cursor:pointer; margin-bottom:10px;
+  line-height:1.4; user-select:none; -webkit-user-select:none;
+}
+label.opt:hover{ background:#e3f2fd; border-color:#007BA6; }
+
+/* ── word-chip / fill-in-the-gap labels ── */
+label.word-chip{
+  display:inline-block; font-family:'Courier New',Courier,monospace;
+  font-size:13pt; font-weight:700; padding:8px 18px; border:2px solid #d0d0d0;
+  border-radius:6px; background:#ffffff; color:#333333; cursor:pointer;
+  margin:4px 6px 4px 0; line-height:1.4; user-select:none; -webkit-user-select:none;
+}
+label.word-chip:hover{ background:#e3f2fd; border-color:#007BA6; }
+
+/* ── feedback boxes ── */
+.fb{ display:none; font-family:'Lato',sans-serif; font-size:14pt; line-height:1.65;
+     padding:14px 18px; border-radius:6px; margin-top:14px; }
+.fb-ok { background:#e8f5e9; color:#1b5e20; border:1px solid #81c784; }
+.fb-bad{ background:#ffebee; color:#7f0000; border:1px solid #ef9a9a; }
+.reveal-correct{ display:none; }
+
+/* ══ Q1 MCQ correct=b ══ */
+#q1_a:checked ~ .qbox1 label.opt, #q1_b:checked ~ .qbox1 label.opt,
+#q1_c:checked ~ .qbox1 label.opt, #q1_d:checked ~ .qbox1 label.opt{ pointer-events:none; cursor:default; }
+#q1_b:checked ~ .qbox1 label[for="q1_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q1_b:checked ~ .qbox1 .fb1-ok{ display:block; }
+#q1_a:checked ~ .qbox1 label[for="q1_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q1_a:checked ~ .qbox1 label[for="q1_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q1_a:checked ~ .qbox1 .fb1-bad{ display:block; }
+#q1_c:checked ~ .qbox1 label[for="q1_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q1_c:checked ~ .qbox1 label[for="q1_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q1_c:checked ~ .qbox1 .fb1-bad2{ display:block; }
+#q1_d:checked ~ .qbox1 label[for="q1_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q1_d:checked ~ .qbox1 label[for="q1_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q1_d:checked ~ .qbox1 .fb1-bad3{ display:block; }
+
+/* ══ Q2 FITG correct=c ══ */
+#q2_a:checked ~ .qbox2 label.word-chip, #q2_b:checked ~ .qbox2 label.word-chip,
+#q2_c:checked ~ .qbox2 label.word-chip, #q2_d:checked ~ .qbox2 label.word-chip{ pointer-events:none; cursor:default; }
+#q2_c:checked ~ .qbox2 label[for="q2_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q2_c:checked ~ .qbox2 .fb2-ok{ display:block; }
+#q2_c:checked ~ .qbox2 .reveal-correct{ display:block; }
+#q2_a:checked ~ .qbox2 label[for="q2_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q2_a:checked ~ .qbox2 label[for="q2_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q2_a:checked ~ .qbox2 .fb2-bad{ display:block; }
+#q2_b:checked ~ .qbox2 label[for="q2_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q2_b:checked ~ .qbox2 label[for="q2_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q2_b:checked ~ .qbox2 .fb2-bad2{ display:block; }
+#q2_d:checked ~ .qbox2 label[for="q2_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q2_d:checked ~ .qbox2 label[for="q2_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q2_d:checked ~ .qbox2 .fb2-bad3{ display:block; }
+
+/* ══ Q3 MCQ correct=d ══ */
+#q3_a:checked ~ .qbox3 label.opt, #q3_b:checked ~ .qbox3 label.opt,
+#q3_c:checked ~ .qbox3 label.opt, #q3_d:checked ~ .qbox3 label.opt{ pointer-events:none; cursor:default; }
+#q3_d:checked ~ .qbox3 label[for="q3_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q3_d:checked ~ .qbox3 .fb3-ok{ display:block; }
+#q3_a:checked ~ .qbox3 label[for="q3_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q3_a:checked ~ .qbox3 label[for="q3_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q3_a:checked ~ .qbox3 .fb3-bad{ display:block; }
+#q3_b:checked ~ .qbox3 label[for="q3_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q3_b:checked ~ .qbox3 label[for="q3_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q3_b:checked ~ .qbox3 .fb3-bad2{ display:block; }
+#q3_c:checked ~ .qbox3 label[for="q3_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q3_c:checked ~ .qbox3 label[for="q3_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q3_c:checked ~ .qbox3 .fb3-bad3{ display:block; }
+
+/* ══ Q4 FITG correct=a ══ */
+#q4_a:checked ~ .qbox4 label.word-chip, #q4_b:checked ~ .qbox4 label.word-chip,
+#q4_c:checked ~ .qbox4 label.word-chip, #q4_d:checked ~ .qbox4 label.word-chip{ pointer-events:none; cursor:default; }
+#q4_a:checked ~ .qbox4 label[for="q4_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q4_a:checked ~ .qbox4 .fb4-ok{ display:block; }
+#q4_a:checked ~ .qbox4 .reveal-correct{ display:block; }
+#q4_b:checked ~ .qbox4 label[for="q4_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q4_b:checked ~ .qbox4 label[for="q4_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q4_b:checked ~ .qbox4 .fb4-bad{ display:block; }
+#q4_c:checked ~ .qbox4 label[for="q4_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q4_c:checked ~ .qbox4 label[for="q4_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q4_c:checked ~ .qbox4 .fb4-bad2{ display:block; }
+#q4_d:checked ~ .qbox4 label[for="q4_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q4_d:checked ~ .qbox4 label[for="q4_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q4_d:checked ~ .qbox4 .fb4-bad3{ display:block; }
+
+/* ══ Q5 MCQ correct=c ══ */
+#q5_a:checked ~ .qbox5 label.opt, #q5_b:checked ~ .qbox5 label.opt,
+#q5_c:checked ~ .qbox5 label.opt, #q5_d:checked ~ .qbox5 label.opt{ pointer-events:none; cursor:default; }
+#q5_c:checked ~ .qbox5 label[for="q5_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q5_c:checked ~ .qbox5 .fb5-ok{ display:block; }
+#q5_a:checked ~ .qbox5 label[for="q5_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q5_a:checked ~ .qbox5 label[for="q5_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q5_a:checked ~ .qbox5 .fb5-bad{ display:block; }
+#q5_b:checked ~ .qbox5 label[for="q5_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q5_b:checked ~ .qbox5 label[for="q5_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q5_b:checked ~ .qbox5 .fb5-bad2{ display:block; }
+#q5_d:checked ~ .qbox5 label[for="q5_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q5_d:checked ~ .qbox5 label[for="q5_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q5_d:checked ~ .qbox5 .fb5-bad3{ display:block; }
+
+/* ══ Q6 FITG correct=b ══ */
+#q6_a:checked ~ .qbox6 label.word-chip, #q6_b:checked ~ .qbox6 label.word-chip,
+#q6_c:checked ~ .qbox6 label.word-chip, #q6_d:checked ~ .qbox6 label.word-chip{ pointer-events:none; cursor:default; }
+#q6_b:checked ~ .qbox6 label[for="q6_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q6_b:checked ~ .qbox6 .fb6-ok{ display:block; }
+#q6_b:checked ~ .qbox6 .reveal-correct{ display:block; }
+#q6_a:checked ~ .qbox6 label[for="q6_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q6_a:checked ~ .qbox6 label[for="q6_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q6_a:checked ~ .qbox6 .fb6-bad{ display:block; }
+#q6_c:checked ~ .qbox6 label[for="q6_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q6_c:checked ~ .qbox6 label[for="q6_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q6_c:checked ~ .qbox6 .fb6-bad2{ display:block; }
+#q6_d:checked ~ .qbox6 label[for="q6_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q6_d:checked ~ .qbox6 label[for="q6_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q6_d:checked ~ .qbox6 .fb6-bad3{ display:block; }
+
+/* ══ Q7 MCQ correct=a ══ */
+#q7_a:checked ~ .qbox7 label.opt, #q7_b:checked ~ .qbox7 label.opt,
+#q7_c:checked ~ .qbox7 label.opt, #q7_d:checked ~ .qbox7 label.opt{ pointer-events:none; cursor:default; }
+#q7_a:checked ~ .qbox7 label[for="q7_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q7_a:checked ~ .qbox7 .fb7-ok{ display:block; }
+#q7_b:checked ~ .qbox7 label[for="q7_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q7_b:checked ~ .qbox7 label[for="q7_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q7_b:checked ~ .qbox7 .fb7-bad{ display:block; }
+#q7_c:checked ~ .qbox7 label[for="q7_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q7_c:checked ~ .qbox7 label[for="q7_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q7_c:checked ~ .qbox7 .fb7-bad2{ display:block; }
+#q7_d:checked ~ .qbox7 label[for="q7_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q7_d:checked ~ .qbox7 label[for="q7_a"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q7_d:checked ~ .qbox7 .fb7-bad3{ display:block; }
+
+/* ══ Q8 FITG correct=d ══ */
+#q8_a:checked ~ .qbox8 label.word-chip, #q8_b:checked ~ .qbox8 label.word-chip,
+#q8_c:checked ~ .qbox8 label.word-chip, #q8_d:checked ~ .qbox8 label.word-chip{ pointer-events:none; cursor:default; }
+#q8_d:checked ~ .qbox8 label[for="q8_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q8_d:checked ~ .qbox8 .fb8-ok{ display:block; }
+#q8_d:checked ~ .qbox8 .reveal-correct{ display:block; }
+#q8_a:checked ~ .qbox8 label[for="q8_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q8_a:checked ~ .qbox8 label[for="q8_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q8_a:checked ~ .qbox8 .fb8-bad{ display:block; }
+#q8_b:checked ~ .qbox8 label[for="q8_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q8_b:checked ~ .qbox8 label[for="q8_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q8_b:checked ~ .qbox8 .fb8-bad2{ display:block; }
+#q8_c:checked ~ .qbox8 label[for="q8_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q8_c:checked ~ .qbox8 label[for="q8_d"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q8_c:checked ~ .qbox8 .fb8-bad3{ display:block; }
+
+/* ══ Q9 MCQ correct=b ══ */
+#q9_a:checked ~ .qbox9 label.opt, #q9_b:checked ~ .qbox9 label.opt,
+#q9_c:checked ~ .qbox9 label.opt, #q9_d:checked ~ .qbox9 label.opt{ pointer-events:none; cursor:default; }
+#q9_b:checked ~ .qbox9 label[for="q9_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q9_b:checked ~ .qbox9 .fb9-ok{ display:block; }
+#q9_a:checked ~ .qbox9 label[for="q9_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q9_a:checked ~ .qbox9 label[for="q9_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q9_a:checked ~ .qbox9 .fb9-bad{ display:block; }
+#q9_c:checked ~ .qbox9 label[for="q9_c"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q9_c:checked ~ .qbox9 label[for="q9_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q9_c:checked ~ .qbox9 .fb9-bad2{ display:block; }
+#q9_d:checked ~ .qbox9 label[for="q9_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q9_d:checked ~ .qbox9 label[for="q9_b"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; font-weight:700; }
+#q9_d:checked ~ .qbox9 .fb9-bad3{ display:block; }
+
+/* ══ Q10 FITG correct=c ══ */
+#q10_a:checked ~ .qbox10 label.word-chip, #q10_b:checked ~ .qbox10 label.word-chip,
+#q10_c:checked ~ .qbox10 label.word-chip, #q10_d:checked ~ .qbox10 label.word-chip{ pointer-events:none; cursor:default; }
+#q10_c:checked ~ .qbox10 label[for="q10_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q10_c:checked ~ .qbox10 .fb10-ok{ display:block; }
+#q10_c:checked ~ .qbox10 .reveal-correct{ display:block; }
+#q10_a:checked ~ .qbox10 label[for="q10_a"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q10_a:checked ~ .qbox10 label[for="q10_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q10_a:checked ~ .qbox10 .fb10-bad{ display:block; }
+#q10_b:checked ~ .qbox10 label[for="q10_b"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q10_b:checked ~ .qbox10 label[for="q10_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q10_b:checked ~ .qbox10 .fb10-bad2{ display:block; }
+#q10_d:checked ~ .qbox10 label[for="q10_d"]{ background:#ffebee; border-color:#C62828; color:#7f0000; }
+#q10_d:checked ~ .qbox10 label[for="q10_c"]{ background:#e8f5e9; border-color:#388e3c; color:#1b5e20; }
+#q10_d:checked ~ .qbox10 .fb10-bad3{ display:block; }
+</style>
+</head>
+<body style="margin:0;padding:0;background:#f5f5f5;font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;">
+
+<div style="max-width:900px;margin:0 auto;padding:0 0 60px;">
+
+  <!-- ═════════ TITLE BANNER ═════════ -->
+  <div style="background:#007BA6;padding:32px 40px 28px;">
+    <div style="font-family:'Lato',sans-serif;font-size:24pt;font-weight:700;color:#ffffff;margin:0 0 6px;">String Manipulation in Python</div>
+    <div style="font-family:'Lato',sans-serif;font-size:14pt;color:rgba(255,255,255,0.88);">Pre-learning &nbsp;|&nbsp; Year 10 Computer Science &nbsp;&middot;&nbsp; Edexcel iGCSE 4CP0</div>
+    <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;">
+      <span style="background:rgba(255,255,255,0.2);color:#fff;font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;padding:4px 14px;border-radius:20px;">&#9679; 60 minutes</span>
+      <span style="background:rgba(255,255,255,0.2);color:#fff;font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;padding:4px 14px;border-radius:20px;">&#9679; 4 sections</span>
+      <span style="background:rgba(255,255,255,0.2);color:#fff;font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;padding:4px 14px;border-radius:20px;">&#9679; 10 interactive questions</span>
+    </div>
+  </div>
+
+  <!-- ═════════ CONTENTS ═════════ -->
+  <div style="background:#ffffff;border-bottom:1px solid #d0d0d0;padding:20px 40px;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px;">Contents</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;">
+      <div style="display:flex;align-items:center;gap:8px;font-family:'Lato',sans-serif;font-size:12pt;color:#333333;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>What is a String?</div>
+      <div style="display:flex;align-items:center;gap:8px;font-family:'Lato',sans-serif;font-size:12pt;color:#333333;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>Indexing &amp; Slicing</div>
+      <div style="display:flex;align-items:center;gap:8px;font-family:'Lato',sans-serif;font-size:12pt;color:#333333;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>String Methods</div>
+      <div style="display:flex;align-items:center;gap:8px;font-family:'Lato',sans-serif;font-size:12pt;color:#333333;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>String Manipulation in Programs</div>
+      <div style="display:flex;align-items:center;gap:8px;font-family:'Lato',sans-serif;font-size:12pt;color:#333333;"><div style="min-width:22px;height:22px;border-radius:50%;background:#007BA6;color:#fff;font-size:10pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">&#10003;</div>Summary</div>
+    </div>
+  </div>
+
+  <div style="padding:40px 40px 0;">
+
+<!-- ══════════════════════════════════════════════
+     SECTION 1 — WHAT IS A STRING?
+══════════════════════════════════════════════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">1</div>
+    <div style="font-family:'Lato',sans-serif;font-size:18pt;font-weight:700;color:#007BA6;">What is a String?</div>
+    <div style="margin-left:auto;font-family:'Lato',sans-serif;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~12 minutes</div>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;margin:0 0 12px;">A <strong style="color:#C62828;">string</strong> is a sequence of characters stored together as a single value. In Python, strings can contain letters, digits, spaces, punctuation — anything you can type. They are one of the most commonly used data types in programming.</p>
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;margin:0;">String <strong>manipulation</strong> means changing, examining, or extracting parts of a string. For example: finding out how long a username is, converting it to upper case, or checking whether it starts with a capital letter. These operations appear frequently in the Edexcel 4CP0 exam.</p>
+  </div>
+
+  <!-- Analogy -->
+  <div style="border-left:4px solid #007BA6;background:#e3f2fd;padding:14px 18px;border-radius:0 6px 6px 0;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">&#128161; Think of it this way</div>
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#0d47a1;line-height:1.6;margin:0;">Imagine a string as a <strong>row of numbered boxes</strong>, where each box holds exactly one character. The boxes are numbered starting from <strong>0</strong> — not 1. So the word <strong>&ldquo;Python&rdquo;</strong> has 6 boxes: box 0 holds <strong>&lsquo;P&rsquo;</strong>, box 1 holds <strong>&lsquo;y&rsquo;</strong>, all the way to box 5 which holds <strong>&lsquo;n&rsquo;</strong>. Being able to picture this row of boxes is the key to understanding indexing and slicing.</p>
+  </div>
+
+  <!-- String anatomy diagram -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:14px;">Anatomy of a string: <code style="font-family:'Courier New',monospace;font-size:13pt;background:#f0f0f0;padding:2px 8px;border-radius:3px;color:#C62828;">word = "Python"</code></div>
+    <div style="overflow-x:auto;">
+      <table style="border-collapse:collapse;font-family:'Courier New',monospace;font-size:14pt;margin:0 auto;">
+        <tr>
+          <td style="padding:10px 20px;border:2px solid #007BA6;background:#007BA6;color:#fff;text-align:center;font-weight:700;">P</td>
+          <td style="padding:10px 20px;border:2px solid #007BA6;background:#007BA6;color:#fff;text-align:center;font-weight:700;">y</td>
+          <td style="padding:10px 20px;border:2px solid #007BA6;background:#007BA6;color:#fff;text-align:center;font-weight:700;">t</td>
+          <td style="padding:10px 20px;border:2px solid #007BA6;background:#007BA6;color:#fff;text-align:center;font-weight:700;">h</td>
+          <td style="padding:10px 20px;border:2px solid #007BA6;background:#007BA6;color:#fff;text-align:center;font-weight:700;">o</td>
+          <td style="padding:10px 20px;border:2px solid #007BA6;background:#007BA6;color:#fff;text-align:center;font-weight:700;">n</td>
+        </tr>
+        <tr>
+          <td style="padding:6px 20px;text-align:center;font-family:'Lato',sans-serif;font-size:12pt;color:#C62828;font-weight:700;">0</td>
+          <td style="padding:6px 20px;text-align:center;font-family:'Lato',sans-serif;font-size:12pt;color:#C62828;font-weight:700;">1</td>
+          <td style="padding:6px 20px;text-align:center;font-family:'Lato',sans-serif;font-size:12pt;color:#C62828;font-weight:700;">2</td>
+          <td style="padding:6px 20px;text-align:center;font-family:'Lato',sans-serif;font-size:12pt;color:#C62828;font-weight:700;">3</td>
+          <td style="padding:6px 20px;text-align:center;font-family:'Lato',sans-serif;font-size:12pt;color:#C62828;font-weight:700;">4</td>
+          <td style="padding:6px 20px;text-align:center;font-family:'Lato',sans-serif;font-size:12pt;color:#C62828;font-weight:700;">5</td>
+        </tr>
+        <tr>
+          <td colspan="6" style="padding:6px 20px;text-align:center;font-family:'Lato',sans-serif;font-size:11pt;color:#555555;">&#8593; index numbers (start at 0)</td>
+        </tr>
+      </table>
+    </div>
+    <div style="margin-top:14px;font-family:'Lato',sans-serif;font-size:13pt;color:#333333;line-height:1.7;">
+      <span style="font-family:'Courier New',monospace;background:#f0f0f0;padding:2px 6px;border-radius:3px;">len(word)</span> returns <strong>6</strong> &mdash; the total number of characters.<br>
+      <span style="font-family:'Courier New',monospace;background:#f0f0f0;padding:2px 6px;border-radius:3px;">word[0]</span> returns <strong>&lsquo;P&rsquo;</strong> &mdash; the character at index 0.<br>
+      <span style="font-family:'Courier New',monospace;background:#f0f0f0;padding:2px 6px;border-radius:3px;">word[5]</span> returns <strong>&lsquo;n&rsquo;</strong> &mdash; the last character (index = length &minus; 1).
+    </div>
+  </div>
+
+  <!-- Key note box -->
+  <div style="border-left:4px solid #C62828;background:#ffebee;padding:14px 18px;border-radius:0 6px 6px 0;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;color:#C62828;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">&#9888; Zero-based indexing</div>
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#7f0000;line-height:1.6;margin:0;">Python always starts counting from <strong>0</strong>, not 1. This is called <strong>zero-based indexing</strong> and it applies to strings, lists, and all sequences. The last character of a string of length <em>n</em> is always at index <em>n&nbsp;&minus;&nbsp;1</em>. Forgetting this is one of the most common errors in the exam.</p>
+  </div>
+
+  <!-- Where strings appear -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Where are strings used in real programs?</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div style="background:#f5f5f5;border-radius:6px;padding:12px 16px;">
+        <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;margin-bottom:4px;">&#128100; Usernames &amp; passwords</div>
+        <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Checking length, case, or that a password contains a digit before allowing a user to register</div>
+      </div>
+      <div style="background:#f5f5f5;border-radius:6px;padding:12px 16px;">
+        <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;margin-bottom:4px;">&#9993; Email validation</div>
+        <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Checking that an email address contains &lsquo;@&rsquo; and ends with a recognised domain</div>
+      </div>
+      <div style="background:#f5f5f5;border-radius:6px;padding:12px 16px;">
+        <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;margin-bottom:4px;">&#128241; Text messages</div>
+        <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Counting characters in a message, formatting names with capital letters, or searching for keywords</div>
+      </div>
+      <div style="background:#f5f5f5;border-radius:6px;padding:12px 16px;">
+        <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;margin-bottom:4px;">&#128202; Data processing</div>
+        <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Extracting parts of a postcode, date, or product code stored as a string in a database</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Python basics code block -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Creating strings in Python</div>
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;overflow-x:auto;">
+      <code style="font-family:'Courier New',Courier,monospace;font-size:12pt;line-height:2.0;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#6c7086;"># Strings are created using quote marks</span>
+<span style="color:#fab387;">name</span> <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"Alice"</span>          <span style="color:#6c7086;"># double quotes</span>
+<span style="color:#fab387;">subject</span> <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">'Computer Science'</span>  <span style="color:#6c7086;"># single quotes also fine</span>
+
+<span style="color:#6c7086;"># Finding the length</span>
+<span style="color:#89b4fa;">print</span>(<span style="color:#89b4fa;">len</span>(<span style="color:#fab387;">name</span>))        <span style="color:#6c7086;"># outputs: 5</span>
+
+<span style="color:#6c7086;"># Joining (concatenating) two strings</span>
+<span style="color:#fab387;">greeting</span> <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"Hello, "</span> <span style="color:#89dceb;">+</span> <span style="color:#fab387;">name</span>
+<span style="color:#89b4fa;">print</span>(<span style="color:#fab387;">greeting</span>)         <span style="color:#6c7086;"># outputs: Hello, Alice</span>
+
+<span style="color:#6c7086;"># Repeating a string</span>
+<span style="color:#fab387;">line</span> <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"="</span> <span style="color:#89dceb;">*</span> <span style="color:#b5cea8;">10</span>
+<span style="color:#89b4fa;">print</span>(<span style="color:#fab387;">line</span>)            <span style="color:#6c7086;"># outputs: ==========</span></code>
+    </div>
+    <div style="margin-top:10px;font-family:'Lato',sans-serif;font-size:13pt;color:#555555;">The <code style="font-family:'Courier New',monospace;">+</code> operator <strong>concatenates</strong> (joins) two strings. The <code style="font-family:'Courier New',monospace;">*</code> operator repeats a string a given number of times. Both are commonly tested in the exam.</div>
+  </div>
+
+  <!-- Q1 MCQ -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Check your understanding</div>
+    <div style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;color:#333333;margin-bottom:14px;line-height:1.5;">A Python program contains the line <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">city = "London"</code>. What is the value of <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">len(city)</code>?</div>
+    <input type="radio" id="q1_a" name="q1"><input type="radio" id="q1_b" name="q1"><input type="radio" id="q1_c" name="q1"><input type="radio" id="q1_d" name="q1">
+    <div class="qbox1">
+      <label for="q1_a" class="opt">5</label>
+      <label for="q1_b" class="opt">6</label>
+      <label for="q1_c" class="opt">7</label>
+      <label for="q1_d" class="opt">It causes an error because strings cannot be measured</label>
+      <div class="fb fb-ok fb1-ok">&#10003; Correct! <code style="font-family:'Courier New',monospace;">len()</code> counts the total number of characters in a string. <strong>&ldquo;London&rdquo;</strong> has 6 characters: L-o-n-d-o-n. The result is <strong>6</strong>. <code style="font-family:'Courier New',monospace;">len()</code> works on any string, regardless of its content.</div>
+      <div class="fb fb-bad fb1-bad">&#10007; 5 would be the length of a 5-character string. Count again: L(1) o(2) n(3) d(4) o(5) n(6) &mdash; &ldquo;London&rdquo; has <strong>6</strong> characters, so <code style="font-family:'Courier New',monospace;">len(city)</code> returns <strong>6</strong>.</div>
+      <div class="fb fb-bad fb1-bad2">&#10007; 7 is one too many. There are no spaces or hidden characters in &ldquo;London&rdquo;. Count carefully: L&ndash;o&ndash;n&ndash;d&ndash;o&ndash;n = 6 characters. <code style="font-family:'Courier New',monospace;">len(city)</code> returns <strong>6</strong>.</div>
+      <div class="fb fb-bad fb1-bad3">&#10007; <code style="font-family:'Courier New',monospace;">len()</code> is a built-in Python function that works perfectly on strings. It returns an integer telling you how many characters the string contains. <code style="font-family:'Courier New',monospace;">len("London")</code> returns <strong>6</strong>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 2 — INDEXING & SLICING
+══════════════════════════════════════════════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">2</div>
+    <div style="font-family:'Lato',sans-serif;font-size:18pt;font-weight:700;color:#007BA6;">Indexing &amp; Slicing</div>
+    <div style="margin-left:auto;font-family:'Lato',sans-serif;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~15 minutes</div>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;margin:0 0 12px;"><strong style="color:#C62828;">Indexing</strong> lets you retrieve a single character from a string using its position number (its index). <strong style="color:#C62828;">Slicing</strong> lets you extract a <em>section</em> of a string by specifying a start and end index.</p>
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;margin:0;">Both use square brackets <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 5px;border-radius:3px;">[ ]</code>. Slicing uses a colon inside the brackets to separate the start and end positions: <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 5px;border-radius:3px;">string[start:end]</code>. The start index is <strong>included</strong>; the end index is <strong>excluded</strong>.</p>
+  </div>
+
+  <!-- Slicing rule box -->
+  <div style="border-left:4px solid #C62828;background:#ffebee;padding:14px 18px;border-radius:0 6px 6px 0;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;color:#C62828;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">&#9888; The slicing rule — remember this!</div>
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#7f0000;line-height:1.6;margin:0;"><code style="font-family:'Courier New',monospace;">string[start:end]</code> gives you characters from position <strong>start</strong> up to but <strong>NOT including</strong> position <strong>end</strong>. So <code style="font-family:'Courier New',monospace;">"Python"[0:3]</code> gives <strong>&ldquo;Pyt&rdquo;</strong> — positions 0, 1, 2 — not position 3.</p>
+  </div>
+
+  <!-- Indexing & slicing examples table -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Examples using <code style="font-family:'Courier New',monospace;font-size:12pt;">word = "Computing"</code></div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-family:'Lato',sans-serif;font-size:13pt;">
+        <tr>
+          <th style="background:#007BA6;color:#fff;padding:8px 14px;text-align:left;border:1px solid #007BA6;">Expression</th>
+          <th style="background:#007BA6;color:#fff;padding:8px 14px;text-align:left;border:1px solid #007BA6;">Result</th>
+          <th style="background:#007BA6;color:#fff;padding:8px 14px;text-align:left;border:1px solid #007BA6;">Explanation</th>
+        </tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">word[0]</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">'C'</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Character at index 0 &mdash; the first character</td></tr>
+        <tr style="background:#f9f9f9;"><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">word[3]</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">'p'</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Character at index 3: C(0) o(1) m(2) p(3)</td></tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">word[-1]</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">'g'</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Negative index: &minus;1 always gives the <strong>last</strong> character</td></tr>
+        <tr style="background:#f9f9f9;"><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">word[0:4]</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">'Comp'</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Slice: positions 0, 1, 2, 3 (stop before 4)</td></tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">word[4:]</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">'uting'</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Omitting end means &ldquo;go to the end of the string&rdquo;</td></tr>
+        <tr style="background:#f9f9f9;"><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">word[:3]</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">'Com'</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Omitting start means &ldquo;start from index 0&rdquo;</td></tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">len(word)</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">9</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">&ldquo;Computing&rdquo; has 9 characters; last index is 8</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Worked example with steps -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Worked example: extracting a first name from a full name</div>
+    <p style="font-family:'Lato',sans-serif;font-size:13pt;color:#555555;margin:0 0 12px;">A program stores a full name as a string. We want to extract just the first name.</p>
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;overflow-x:auto;">
+      <code style="font-family:'Courier New',Courier,monospace;font-size:12pt;line-height:2.0;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#fab387;">full_name</span> <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"Alice Smith"</span>
+
+<span style="color:#6c7086;"># Step 1: find the position of the space</span>
+<span style="color:#fab387;">space_pos</span> <span style="color:#89dceb;">=</span> <span style="color:#fab387;">full_name</span>.<span style="color:#89b4fa;">index</span>(<span style="color:#a6e3a1;">" "</span>)      <span style="color:#6c7086;"># space_pos = 5</span>
+
+<span style="color:#6c7086;"># Step 2: slice from 0 up to (not including) the space</span>
+<span style="color:#fab387;">first_name</span> <span style="color:#89dceb;">=</span> <span style="color:#fab387;">full_name</span>[<span style="color:#b5cea8;">0</span>:<span style="color:#fab387;">space_pos</span>]   <span style="color:#6c7086;"># "Alice"</span>
+
+<span style="color:#89b4fa;">print</span>(<span style="color:#fab387;">first_name</span>)                    <span style="color:#6c7086;"># outputs: Alice</span></code>
+    </div>
+    <div style="margin-top:10px;font-family:'Lato',sans-serif;font-size:13pt;color:#555555;">This pattern &mdash; finding a character's position then slicing around it &mdash; is very common in exam questions involving string processing.</div>
+  </div>
+
+  <!-- Q2 FITG -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Fill in the gap</div>
+    <div style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;color:#333333;margin-bottom:16px;line-height:1.5;">A program contains <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">word = "Edexcel"</code>. What does <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">word[1:4]</code> return?</div>
+
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;margin-bottom:16px;overflow-x:auto;">
+      <code style="font-family:'Courier New',Courier,monospace;font-size:13pt;line-height:1.8;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#fab387;">word</span>  <span style="color:#89dceb;">=</span>  <span style="color:#a6e3a1;">"E  d  e  x  c  e  l"</span>
+        index:  <span style="color:#b5cea8;">0  1  2  3  4  5  6</span>
+
+<span style="color:#fab387;">word</span>[<span style="color:#b5cea8;">1</span>:<span style="color:#b5cea8;">4</span>]  <span style="color:#89dceb;">=</span>  <span style="background:#3d3d5c;padding:2px 8px;border-radius:4px;color:#fab387;font-weight:700;">&#9744; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>   <span style="color:#6c7086;">// positions 1, 2, 3 — stop before 4</span></code>
+    </div>
+
+    <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#555555;margin-bottom:10px;">Choose the correct result:</div>
+    <input type="radio" id="q2_a" name="q2"><input type="radio" id="q2_b" name="q2"><input type="radio" id="q2_c" name="q2"><input type="radio" id="q2_d" name="q2">
+    <div class="qbox2">
+      <label for="q2_a" class="word-chip">"Edex"</label>
+      <label for="q2_b" class="word-chip">"exe"</label>
+      <label for="q2_c" class="word-chip">"dex"</label>
+      <label for="q2_d" class="word-chip">"dexc"</label>
+      <div class="fb fb-ok fb2-ok">
+        &#10003; Correct! <code style="font-family:'Courier New',monospace;">word[1:4]</code> takes positions <strong>1, 2, and 3</strong> (stopping <em>before</em> index 4). In <strong>&ldquo;Edexcel&rdquo;</strong>: index 1 = &lsquo;d&rsquo;, index 2 = &lsquo;e&rsquo;, index 3 = &lsquo;x&rsquo;. Result: <strong>&ldquo;dex&rdquo;</strong>.
+        <div class="reveal-correct">
+          <div style="overflow-x:auto;margin-top:10px;">
+            <table style="border-collapse:collapse;font-family:'Lato',sans-serif;font-size:13pt;">
+              <tr><th style="background:#007BA6;color:#fff;padding:7px 12px;border:1px solid #007BA6;">Index</th><th style="background:#007BA6;color:#fff;padding:7px 12px;border:1px solid #007BA6;">0</th><th style="background:#007BA6;color:#fff;padding:7px 12px;border:1px solid #007BA6;">1</th><th style="background:#007BA6;color:#fff;padding:7px 12px;border:1px solid #007BA6;">2</th><th style="background:#007BA6;color:#fff;padding:7px 12px;border:1px solid #007BA6;">3</th><th style="background:#007BA6;color:#fff;padding:7px 12px;border:1px solid #007BA6;">4</th><th style="background:#007BA6;color:#fff;padding:7px 12px;border:1px solid #007BA6;">5</th><th style="background:#007BA6;color:#fff;padding:7px 12px;border:1px solid #007BA6;">6</th></tr>
+              <tr><td style="padding:7px 12px;border:1px solid #d0d0d0;font-weight:700;">Char</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;text-align:center;">E</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;text-align:center;background:#e8f5e9;font-weight:700;color:#1b5e20;">d</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;text-align:center;background:#e8f5e9;font-weight:700;color:#1b5e20;">e</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;text-align:center;background:#e8f5e9;font-weight:700;color:#1b5e20;">x</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;text-align:center;">c</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;text-align:center;">e</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;text-align:center;">l</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="fb fb-bad fb2-bad">&#10007; <strong>&ldquo;Edex&rdquo;</strong> would be <code style="font-family:'Courier New',monospace;">word[0:4]</code> &mdash; starting from index 0. Here the slice starts at index <strong>1</strong>, so the &lsquo;E&rsquo; at index 0 is not included. The result is <strong>&ldquo;dex&rdquo;</strong>.</div>
+      <div class="fb fb-bad fb2-bad2">&#10007; <strong>&ldquo;exe&rdquo;</strong> would require starting at index 2. Here the slice is <code style="font-family:'Courier New',monospace;">word[1:4]</code>, which starts at index 1 (&lsquo;d&rsquo;) and ends before index 4. The result is <strong>&ldquo;dex&rdquo;</strong>.</div>
+      <div class="fb fb-bad fb2-bad3">&#10007; <strong>&ldquo;dexc&rdquo;</strong> would need <code style="font-family:'Courier New',monospace;">word[1:5]</code>. The end index 4 means we stop <em>before</em> index 4, so the character at index 4 (&lsquo;c&rsquo;) is <strong>not</strong> included. The result is <strong>&ldquo;dex&rdquo;</strong>.</div>
+    </div>
+  </div>
+
+  <!-- Q3 MCQ -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Check your understanding</div>
+    <div style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;color:#333333;margin-bottom:14px;line-height:1.5;">A programmer writes <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">postcode = "SW1A 2AA"</code> and wants to extract just the outward code <strong>&ldquo;SW1A&rdquo;</strong> (the first four characters). Which expression is correct?</div>
+    <input type="radio" id="q3_a" name="q3"><input type="radio" id="q3_b" name="q3"><input type="radio" id="q3_c" name="q3"><input type="radio" id="q3_d" name="q3">
+    <div class="qbox3">
+      <label for="q3_a" class="opt"><code style="font-family:'Courier New',monospace;">postcode[1:4]</code></label>
+      <label for="q3_b" class="opt"><code style="font-family:'Courier New',monospace;">postcode[0:3]</code></label>
+      <label for="q3_c" class="opt"><code style="font-family:'Courier New',monospace;">postcode[1:5]</code></label>
+      <label for="q3_d" class="opt"><code style="font-family:'Courier New',monospace;">postcode[0:4]</code></label>
+      <div class="fb fb-ok fb3-ok">&#10003; Correct! <code style="font-family:'Courier New',monospace;">postcode[0:4]</code> takes characters at indices 0, 1, 2, and 3 (stopping <em>before</em> index 4). That gives: S(0) W(1) 1(2) A(3) = <strong>&ldquo;SW1A&rdquo;</strong>. Starting at 0 and ending before 4 always extracts the first 4 characters.</div>
+      <div class="fb fb-bad fb3-bad">&#10007; <code style="font-family:'Courier New',monospace;">postcode[1:4]</code> starts at index 1, skipping the &lsquo;S&rsquo;. It would return <strong>&ldquo;W1A&rdquo;</strong> &mdash; only 3 characters. To include the &lsquo;S&rsquo; at index 0, the slice must start at <strong>0</strong>: <code style="font-family:'Courier New',monospace;">postcode[0:4]</code>.</div>
+      <div class="fb fb-bad fb3-bad2">&#10007; <code style="font-family:'Courier New',monospace;">postcode[0:3]</code> stops before index 3, giving only indices 0, 1, 2 = <strong>&ldquo;SW1&rdquo;</strong> (3 characters). To get 4 characters, the end must be <strong>4</strong>: <code style="font-family:'Courier New',monospace;">postcode[0:4]</code>.</div>
+      <div class="fb fb-bad fb3-bad3">&#10007; <code style="font-family:'Courier New',monospace;">postcode[1:5]</code> starts at index 1 (missing &lsquo;S&rsquo;) and goes to index 4, returning <strong>&ldquo;W1A &rdquo;</strong> including the space. The correct answer is <code style="font-family:'Courier New',monospace;">postcode[0:4]</code>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 3 — STRING METHODS
+══════════════════════════════════════════════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">3</div>
+    <div style="font-family:'Lato',sans-serif;font-size:18pt;font-weight:700;color:#007BA6;">String Methods</div>
+    <div style="margin-left:auto;font-family:'Lato',sans-serif;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~18 minutes</div>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;margin:0 0 12px;">Python provides built-in <strong style="color:#C62828;">string methods</strong> — functions that belong to a string and perform common operations on it. You call a method by writing the string variable name, a dot, and then the method name with brackets.</p>
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;margin:0;">For example: <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">name.upper()</code> — here <code style="font-family:'Courier New',monospace;">name</code> is the string, the <code style="font-family:'Courier New',monospace;">.</code> accesses the method, and <code style="font-family:'Courier New',monospace;">upper()</code> is the method being called. <strong>String methods do not change the original string</strong> — they return a new string with the result.</p>
+  </div>
+
+  <!-- Methods reference table -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Key string methods for the Edexcel 4CP0 exam</div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-family:'Lato',sans-serif;font-size:13pt;">
+        <tr>
+          <th style="background:#007BA6;color:#fff;padding:8px 14px;text-align:left;border:1px solid #007BA6;">Method</th>
+          <th style="background:#007BA6;color:#fff;padding:8px 14px;text-align:left;border:1px solid #007BA6;">What it does</th>
+          <th style="background:#007BA6;color:#fff;padding:8px 14px;text-align:left;border:1px solid #007BA6;">Example</th>
+          <th style="background:#007BA6;color:#fff;padding:8px 14px;text-align:left;border:1px solid #007BA6;">Result</th>
+        </tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">.upper()</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Converts every character to upper case</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"hello".upper()</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">"HELLO"</td></tr>
+        <tr style="background:#f9f9f9;"><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">.lower()</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Converts every character to lower case</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"GCSE".lower()</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">"gcse"</td></tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">.upper() / .lower()</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Used together for <strong>case-insensitive comparison</strong></td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">ans.lower() == "yes"</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">True if user typed "Yes", "YES", or "yes"</td></tr>
+        <tr style="background:#f9f9f9;"><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">.strip()</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Removes leading and trailing spaces</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"  hi  ".strip()</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">"hi"</td></tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">.replace(a, b)</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Replaces all occurrences of <em>a</em> with <em>b</em></td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"cat".replace("c","b")</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">"bat"</td></tr>
+        <tr style="background:#f9f9f9;"><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">.count(x)</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Returns how many times <em>x</em> appears in the string</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"banana".count("a")</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">3</td></tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">.find(x)</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Returns the <strong>index</strong> of the first occurrence of <em>x</em>, or &minus;1 if not found</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"hello".find("l")</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">2</td></tr>
+        <tr style="background:#f9f9f9;"><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">str(x)</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Converts a number (or other value) <strong>into a string</strong></td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"Score: " + str(42)</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">"Score: 42"</td></tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">int(x)</td><td style="padding:8px 14px;border:1px solid #d0d0d0;">Converts a string of digits <strong>into an integer</strong></td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">int("25") + 5</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#C62828;">30</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Important note on immutability -->
+  <div style="border-left:4px solid #007BA6;background:#e3f2fd;padding:14px 18px;border-radius:0 6px 6px 0;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">&#128161; Strings are immutable</div>
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#0d47a1;line-height:1.6;margin:0;">String methods <strong>do not change the original string</strong>. They return a <em>new</em> string. If you want to keep the result, you must store it in a variable. For example: <code style="font-family:'Courier New',monospace;">name = name.upper()</code> replaces the value of <code style="font-family:'Courier New',monospace;">name</code> with the upper-case version. Without the assignment, the original string is unchanged.</p>
+  </div>
+
+  <!-- Worked example: password checker -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Worked example: case-insensitive input check</div>
+    <p style="font-family:'Lato',sans-serif;font-size:13pt;color:#555555;margin:0 0 12px;">A quiz program asks the user to type &ldquo;yes&rdquo; or &ldquo;no&rdquo;. It should accept any capitalisation.</p>
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;overflow-x:auto;">
+      <code style="font-family:'Courier New',Courier,monospace;font-size:12pt;line-height:2.0;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#fab387;">answer</span> <span style="color:#89dceb;">=</span> <span style="color:#89b4fa;">input</span>(<span style="color:#a6e3a1;">"Continue? (yes/no): "</span>)
+
+<span style="color:#6c7086;"># .lower() converts to lower case before comparing</span>
+<span style="color:#cba6f7;">if</span> <span style="color:#fab387;">answer</span>.<span style="color:#89b4fa;">lower</span>() <span style="color:#89dceb;">==</span> <span style="color:#a6e3a1;">"yes"</span><span style="color:#89dceb;">:</span>
+    <span style="color:#89b4fa;">print</span>(<span style="color:#a6e3a1;">"Continuing..."</span>)
+<span style="color:#cba6f7;">else</span><span style="color:#89dceb;">:</span>
+    <span style="color:#89b4fa;">print</span>(<span style="color:#a6e3a1;">"Stopping."</span>)
+
+<span style="color:#6c7086;"># This accepts: "Yes", "YES", "yes", "YeS" — all work!</span></code>
+    </div>
+    <div style="margin-top:10px;font-family:'Lato',sans-serif;font-size:13pt;color:#555555;">Using <code style="font-family:'Courier New',monospace;">.lower()</code> before comparing is a very common technique and is frequently tested on the Edexcel 4CP0 paper.</div>
+  </div>
+
+  <!-- Q4 FITG -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Fill in the gap</div>
+    <div style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;color:#333333;margin-bottom:16px;line-height:1.5;">What does the following code output?</div>
+
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;margin-bottom:16px;overflow-x:auto;">
+      <code style="font-family:'Courier New',Courier,monospace;font-size:13pt;line-height:1.8;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#fab387;">text</span> <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"banana"</span>
+<span style="color:#89b4fa;">print</span>(<span style="color:#fab387;">text</span>.<span style="color:#89b4fa;">count</span>(<span style="color:#a6e3a1;">"a"</span>))
+
+<span style="color:#6c7086;">Output: </span><span style="background:#3d3d5c;padding:2px 8px;border-radius:4px;color:#fab387;font-weight:700;">&#9744; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></code>
+    </div>
+
+    <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#555555;margin-bottom:10px;">Choose the correct output:</div>
+    <input type="radio" id="q4_a" name="q4"><input type="radio" id="q4_b" name="q4"><input type="radio" id="q4_c" name="q4"><input type="radio" id="q4_d" name="q4">
+    <div class="qbox4">
+      <label for="q4_a" class="word-chip">3</label>
+      <label for="q4_b" class="word-chip">2</label>
+      <label for="q4_c" class="word-chip">6</label>
+      <label for="q4_d" class="word-chip">1</label>
+      <div class="fb fb-ok fb4-ok">
+        &#10003; Correct! <code style="font-family:'Courier New',monospace;">.count("a")</code> counts how many times the character &lsquo;a&rsquo; appears in <strong>&ldquo;banana&rdquo;</strong>. b&ndash;<strong>a</strong>&ndash;n&ndash;<strong>a</strong>&ndash;n&ndash;<strong>a</strong> &mdash; there are <strong>3</strong> occurrences.
+        <div class="reveal-correct">
+          <div style="margin-top:10px;font-family:'Lato',sans-serif;font-size:13pt;color:#1b5e20;">b(0) &mdash; a(1)&#10004; &mdash; n(2) &mdash; a(3)&#10004; &mdash; n(4) &mdash; a(5)&#10004; &nbsp;&rarr;&nbsp; count = <strong>3</strong></div>
+        </div>
+      </div>
+      <div class="fb fb-bad fb4-bad">&#10007; 2 is too few. Count every &lsquo;a&rsquo; in &ldquo;banana&rdquo;: b&ndash;<strong>a</strong>&ndash;n&ndash;<strong>a</strong>&ndash;n&ndash;<strong>a</strong>. There are <strong>three</strong> &lsquo;a&rsquo; characters, not two. <code style="font-family:'Courier New',monospace;">.count()</code> finds all non-overlapping occurrences.</div>
+      <div class="fb fb-bad fb4-bad2">&#10007; 6 is the total <em>length</em> of the string, not the count of &lsquo;a&rsquo;. <code style="font-family:'Courier New',monospace;">.count("a")</code> only counts the letter &lsquo;a&rsquo;, not all characters. The answer is <strong>3</strong>.</div>
+      <div class="fb fb-bad fb4-bad3">&#10007; 1 would mean &lsquo;a&rsquo; appears only once. In &ldquo;banana&rdquo; it appears at positions 1, 3, and 5 &mdash; a total of <strong>3</strong> times.</div>
+    </div>
+  </div>
+
+  <!-- Q5 MCQ -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Check your understanding</div>
+    <div style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;color:#333333;margin-bottom:14px;line-height:1.5;">A program has <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">score = 95</code>. A programmer tries to run <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">print("Your score: " + score)</code>. What happens and why?</div>
+    <input type="radio" id="q5_a" name="q5"><input type="radio" id="q5_b" name="q5"><input type="radio" id="q5_c" name="q5"><input type="radio" id="q5_d" name="q5">
+    <div class="qbox5">
+      <label for="q5_a" class="opt">It outputs <code style="font-family:'Courier New',monospace;">Your score: 95</code> because Python automatically converts integers to strings</label>
+      <label for="q5_b" class="opt">It outputs <code style="font-family:'Courier New',monospace;">Your score: 95</code> because <code style="font-family:'Courier New',monospace;">+</code> works between strings and integers</label>
+      <label for="q5_c" class="opt">It causes a <strong>TypeError</strong> because you cannot concatenate a string and an integer &mdash; you must use <code style="font-family:'Courier New',monospace;">str(score)</code> first</label>
+      <label for="q5_d" class="opt">It causes an error because the <code style="font-family:'Courier New',monospace;">print()</code> function does not support the <code style="font-family:'Courier New',monospace;">+</code> operator</label>
+      <div class="fb fb-ok fb5-ok">&#10003; Correct! Python will raise a <strong>TypeError</strong> because the <code style="font-family:'Courier New',monospace;">+</code> operator cannot join a string and an integer directly. You must convert the integer to a string first using <code style="font-family:'Courier New',monospace;">str()</code>: <code style="font-family:'Courier New',monospace;">print("Your score: " + str(score))</code>. This is a very common mistake in Python programs.</div>
+      <div class="fb fb-bad fb5-bad">&#10007; Python does <strong>not</strong> automatically convert integers to strings when using <code style="font-family:'Courier New',monospace;">+</code>. This is different from some other languages. A TypeError is raised, and you must explicitly write <code style="font-family:'Courier New',monospace;">str(score)</code> to convert the integer first.</div>
+      <div class="fb fb-bad fb5-bad2">&#10007; The <code style="font-family:'Courier New',monospace;">+</code> operator in Python means string concatenation <em>or</em> addition depending on the types. It cannot combine a string and an integer &mdash; this will always raise a <strong>TypeError</strong>. The fix is <code style="font-family:'Courier New',monospace;">str(score)</code>.</div>
+      <div class="fb fb-bad fb5-bad3">&#10007; <code style="font-family:'Courier New',monospace;">print()</code> has no problem with <code style="font-family:'Courier New',monospace;">+</code> inside it. The error comes from Python trying to combine a string and an integer using <code style="font-family:'Courier New',monospace;">+</code> before <code style="font-family:'Courier New',monospace;">print()</code> even runs. The fix is <code style="font-family:'Courier New',monospace;">str(score)</code>.</div>
+    </div>
+  </div>
+
+  <!-- Q6 FITG -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Fill in the gap</div>
+    <div style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;color:#333333;margin-bottom:16px;line-height:1.5;">What does the following code output?</div>
+
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;margin-bottom:16px;overflow-x:auto;">
+      <code style="font-family:'Courier New',Courier,monospace;font-size:13pt;line-height:1.8;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#fab387;">msg</span> <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"Hello World"</span>
+<span style="color:#fab387;">msg</span> <span style="color:#89dceb;">=</span> <span style="color:#fab387;">msg</span>.<span style="color:#89b4fa;">replace</span>(<span style="color:#a6e3a1;">"World"</span>, <span style="color:#a6e3a1;">"Python"</span>)
+<span style="color:#89b4fa;">print</span>(<span style="color:#fab387;">msg</span>)
+
+<span style="color:#6c7086;">Output: </span><span style="background:#3d3d5c;padding:2px 8px;border-radius:4px;color:#fab387;font-weight:700;">&#9744; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></code>
+    </div>
+
+    <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#555555;margin-bottom:10px;">Choose the correct output:</div>
+    <input type="radio" id="q6_a" name="q6"><input type="radio" id="q6_b" name="q6"><input type="radio" id="q6_c" name="q6"><input type="radio" id="q6_d" name="q6">
+    <div class="qbox6">
+      <label for="q6_a" class="word-chip">Hello World</label>
+      <label for="q6_b" class="word-chip">Hello Python</label>
+      <label for="q6_c" class="word-chip">Python World</label>
+      <label for="q6_d" class="word-chip">HelloPython</label>
+      <div class="fb fb-ok fb6-ok">
+        &#10003; Correct! <code style="font-family:'Courier New',monospace;">.replace("World", "Python")</code> finds every occurrence of <strong>&ldquo;World&rdquo;</strong> in the string and replaces it with <strong>&ldquo;Python&rdquo;</strong>. The space before &ldquo;World&rdquo; is preserved because only the word itself is replaced, not the space. Result: <strong>&ldquo;Hello Python&rdquo;</strong>.
+        <div class="reveal-correct">
+          <div style="margin-top:8px;font-family:'Lato',sans-serif;font-size:13pt;color:#1b5e20;">Note: <code style="font-family:'Courier New',monospace;">msg = msg.replace(...)</code> reassigns the result back to <code style="font-family:'Courier New',monospace;">msg</code>. Without the <code style="font-family:'Courier New',monospace;">msg =</code>, the original would be unchanged because strings are immutable.</div>
+        </div>
+      </div>
+      <div class="fb fb-bad fb6-bad">&#10007; <strong>&ldquo;Hello World&rdquo;</strong> would be the output if the <code style="font-family:'Courier New',monospace;">.replace()</code> method had not been called, or if the result had not been stored back in <code style="font-family:'Courier New',monospace;">msg</code>. Here, the result <em>is</em> stored back, so <code style="font-family:'Courier New',monospace;">msg</code> now holds the new string. Output: <strong>&ldquo;Hello Python&rdquo;</strong>.</div>
+      <div class="fb fb-bad fb6-bad2">&#10007; <strong>&ldquo;Python World&rdquo;</strong> would only be the result if the arguments were reversed: <code style="font-family:'Courier New',monospace;">.replace("Hello", "Python")</code>. Here the first argument is <strong>&ldquo;World&rdquo;</strong>, so it is &ldquo;World&rdquo; that gets replaced with &ldquo;Python&rdquo;. Output: <strong>&ldquo;Hello Python&rdquo;</strong>.</div>
+      <div class="fb fb-bad fb6-bad3">&#10007; <strong>&ldquo;HelloPython&rdquo;</strong> would require the space to be removed, which <code style="font-family:'Courier New',monospace;">.replace()</code> does not do here. The space between &ldquo;Hello&rdquo; and &ldquo;World&rdquo; is not part of the replaced text, so it stays. Output: <strong>&ldquo;Hello Python&rdquo;</strong>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SECTION 4 — STRING MANIPULATION IN PROGRAMS
+══════════════════════════════════════════════ -->
+<div style="margin-bottom:48px;padding-bottom:48px;border-bottom:1px solid #d0d0d0;">
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">4</div>
+    <div style="font-family:'Lato',sans-serif;font-size:18pt;font-weight:700;color:#007BA6;">String Manipulation in Programs</div>
+    <div style="margin-left:auto;font-family:'Lato',sans-serif;font-size:10pt;font-weight:700;color:#007BA6;background:#e3f2fd;padding:4px 12px;border-radius:20px;white-space:nowrap;border:1px solid #b3d4e8;flex-shrink:0;">&#9679; ~15 minutes</div>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;margin:0 0 12px;">In the exam you will often be asked to read, trace, or complete programs that use string manipulation. This section brings together everything from the previous sections and shows how string operations are combined to solve real problems.</p>
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;margin:0;">Three patterns appear very frequently: <strong>iterating through a string character by character</strong>, <strong>building a new string</strong>, and <strong>validating user input</strong>.</p>
+  </div>
+
+  <!-- Pattern 1: iterating -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Pattern 1: iterating through a string with a FOR loop</div>
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;overflow-x:auto;">
+      <code style="font-family:'Courier New',Courier,monospace;font-size:12pt;line-height:2.0;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#6c7086;"># Count how many vowels are in a word</span>
+<span style="color:#fab387;">word</span>   <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"Computing"</span>
+<span style="color:#fab387;">vowels</span> <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"aeiouAEIOU"</span>
+<span style="color:#fab387;">count</span>  <span style="color:#89dceb;">=</span> <span style="color:#b5cea8;">0</span>
+
+<span style="color:#cba6f7;">for</span> <span style="color:#fab387;">char</span> <span style="color:#cba6f7;">in</span> <span style="color:#fab387;">word</span><span style="color:#89dceb;">:</span>          <span style="color:#6c7086;"># visits each character in turn</span>
+    <span style="color:#cba6f7;">if</span> <span style="color:#fab387;">char</span> <span style="color:#cba6f7;">in</span> <span style="color:#fab387;">vowels</span><span style="color:#89dceb;">:</span>
+        <span style="color:#fab387;">count</span> <span style="color:#89dceb;">+=</span> <span style="color:#b5cea8;">1</span>
+
+<span style="color:#89b4fa;">print</span>(<span style="color:#fab387;">count</span>)               <span style="color:#6c7086;"># outputs: 3  (o, u, i)</span></code>
+    </div>
+    <div style="margin-top:10px;font-family:'Lato',sans-serif;font-size:13pt;color:#555555;">A <code style="font-family:'Courier New',monospace;">for char in word:</code> loop automatically visits every character in the string one at a time. This is the standard way to process a string character by character.</div>
+  </div>
+
+  <!-- Pattern 2: building a new string -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Pattern 2: building a new string character by character</div>
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;overflow-x:auto;">
+      <code style="font-family:'Courier New',Courier,monospace;font-size:12pt;line-height:2.0;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#6c7086;"># Reverse a string (useful exam pattern)</span>
+<span style="color:#fab387;">original</span> <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"GCSE"</span>
+<span style="color:#fab387;">reversed_str</span> <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">""</span>          <span style="color:#6c7086;"># start with empty string</span>
+
+<span style="color:#cba6f7;">for</span> <span style="color:#fab387;">char</span> <span style="color:#cba6f7;">in</span> <span style="color:#fab387;">original</span><span style="color:#89dceb;">:</span>
+    <span style="color:#fab387;">reversed_str</span> <span style="color:#89dceb;">=</span> <span style="color:#fab387;">char</span> <span style="color:#89dceb;">+</span> <span style="color:#fab387;">reversed_str</span>  <span style="color:#6c7086;"># prepend each character</span>
+
+<span style="color:#89b4fa;">print</span>(<span style="color:#fab387;">reversed_str</span>)         <span style="color:#6c7086;"># outputs: ESGC</span></code>
+    </div>
+    <div style="margin-top:10px;font-family:'Lato',sans-serif;font-size:13pt;color:#555555;">Each new character is placed <em>before</em> the existing string. After the first iteration: <code style="font-family:'Courier New',monospace;">"G"</code>. After the second: <code style="font-family:'Courier New',monospace;">"CG"</code>. After the third: <code style="font-family:'Courier New',monospace;">"SCG"</code>. After the fourth: <code style="font-family:'Courier New',monospace;">"ESGC"</code>.</div>
+  </div>
+
+  <!-- Trace table -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Trace table for the string reversal above</div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-family:'Lato',sans-serif;font-size:13pt;">
+        <thead>
+          <tr>
+            <th style="background:#007BA6;color:#fff;padding:8px 12px;text-align:center;border:1px solid #007BA6;">Iteration</th>
+            <th style="background:#007BA6;color:#fff;padding:8px 12px;text-align:center;border:1px solid #007BA6;">char</th>
+            <th style="background:#007BA6;color:#fff;padding:8px 12px;text-align:left;border:1px solid #007BA6;">reversed_str after line</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;">Start</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;font-family:'Courier New',monospace;">&mdash;</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">""</td></tr>
+          <tr style="background:#f9f9f9;"><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;">1</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;font-family:'Courier New',monospace;font-weight:700;">'G'</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"G" + "" = "G"</td></tr>
+          <tr><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;">2</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;font-family:'Courier New',monospace;font-weight:700;">'C'</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"C" + "G" = "CG"</td></tr>
+          <tr style="background:#f9f9f9;"><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;">3</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;font-family:'Courier New',monospace;font-weight:700;">'S'</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"S" + "CG" = "SCG"</td></tr>
+          <tr><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;">4</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;font-family:'Courier New',monospace;font-weight:700;">'E'</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"E" + "SCG" = "ESGC"</td></tr>
+          <tr style="background:#e8f5e9;"><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;font-weight:700;color:#1b5e20;">End</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;">&mdash;</td><td style="padding:7px 12px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;font-weight:700;color:#1b5e20;">"ESGC"</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pattern 3: input validation -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin:16px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Pattern 3: username validation program</div>
+    <p style="font-family:'Lato',sans-serif;font-size:13pt;color:#555555;margin:0 0 12px;">A registration system checks that a username is between 6 and 12 characters long. This is a typical exam-style scenario.</p>
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;overflow-x:auto;">
+      <code style="font-family:'Courier New',Courier,monospace;font-size:12pt;line-height:2.0;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#fab387;">username</span> <span style="color:#89dceb;">=</span> <span style="color:#89b4fa;">input</span>(<span style="color:#a6e3a1;">"Enter a username: "</span>)
+
+<span style="color:#cba6f7;">if</span> <span style="color:#89b4fa;">len</span>(<span style="color:#fab387;">username</span>) <span style="color:#89dceb;">&lt;</span> <span style="color:#b5cea8;">6</span><span style="color:#89dceb;">:</span>
+    <span style="color:#89b4fa;">print</span>(<span style="color:#a6e3a1;">"Too short — must be at least 6 characters."</span>)
+<span style="color:#cba6f7;">elif</span> <span style="color:#89b4fa;">len</span>(<span style="color:#fab387;">username</span>) <span style="color:#89dceb;">&gt;</span> <span style="color:#b5cea8;">12</span><span style="color:#89dceb;">:</span>
+    <span style="color:#89b4fa;">print</span>(<span style="color:#a6e3a1;">"Too long — must be 12 characters or fewer."</span>)
+<span style="color:#cba6f7;">else</span><span style="color:#89dceb;">:</span>
+    <span style="color:#89b4fa;">print</span>(<span style="color:#a6e3a1;">"Username accepted: "</span> <span style="color:#89dceb;">+</span> <span style="color:#fab387;">username</span>.<span style="color:#89b4fa;">upper</span>())</code>
+    </div>
+    <div style="margin-top:10px;font-family:'Lato',sans-serif;font-size:13pt;color:#555555;">Note that the accepted username is displayed in upper case using <code style="font-family:'Courier New',monospace;">.upper()</code>. The original <code style="font-family:'Courier New',monospace;">username</code> variable is unchanged &mdash; <code style="font-family:'Courier New',monospace;">.upper()</code> just returns a new string.</div>
+  </div>
+
+  <!-- Q7 MCQ -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#10003; Check your understanding</div>
+    <div style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;color:#333333;margin-bottom:14px;line-height:1.5;">The username validation program above is run and the user types <strong>&ldquo;Ada&rdquo;</strong>. What is printed?</div>
+    <input type="radio" id="q7_a" name="q7"><input type="radio" id="q7_b" name="q7"><input type="radio" id="q7_c" name="q7"><input type="radio" id="q7_d" name="q7">
+    <div class="qbox7">
+      <label for="q7_a" class="opt">Too short — must be at least 6 characters.</label>
+      <label for="q7_b" class="opt">Too long — must be 12 characters or fewer.</label>
+      <label for="q7_c" class="opt">Username accepted: Ada</label>
+      <label for="q7_d" class="opt">Username accepted: ADA</label>
+      <div class="fb fb-ok fb7-ok">&#10003; Correct! <code style="font-family:'Courier New',monospace;">len("Ada")</code> is <strong>3</strong>. Since 3 &lt; 6, the first branch is taken and <strong>&ldquo;Too short &mdash; must be at least 6 characters.&rdquo;</strong> is printed. The other branches are never reached.</div>
+      <div class="fb fb-bad fb7-bad">&#10007; The &ldquo;Too long&rdquo; branch runs when <code style="font-family:'Courier New',monospace;">len(username) &gt; 12</code>. <code style="font-family:'Courier New',monospace;">len("Ada")</code> is only <strong>3</strong>, which is not greater than 12. The first condition (<code style="font-family:'Courier New',monospace;">len &lt; 6</code>) is true, so <strong>&ldquo;Too short&rdquo;</strong> is printed.</div>
+      <div class="fb fb-bad fb7-bad2">&#10007; <strong>&ldquo;Username accepted: Ada&rdquo;</strong> would only print if the length were between 6 and 12. <code style="font-family:'Courier New',monospace;">len("Ada")</code> is <strong>3</strong>, which fails the first check (<code style="font-family:'Courier New',monospace;">3 &lt; 6</code> is True), so the <strong>&ldquo;Too short&rdquo;</strong> message is printed instead.</div>
+      <div class="fb fb-bad fb7-bad3">&#10007; <strong>&ldquo;Username accepted: ADA&rdquo;</strong> requires the <code style="font-family:'Courier New',monospace;">else</code> branch to run, which only happens when the length is 6&ndash;12. <code style="font-family:'Courier New',monospace;">len("Ada") = 3</code>, so the <code style="font-family:'Courier New',monospace;">if</code> condition (<code style="font-family:'Courier New',monospace;">3 &lt; 6</code>) is True and <strong>&ldquo;Too short&rdquo;</strong> is printed.</div>
+    </div>
+  </div>
+
+  <!-- Q8 FITG -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#00796B;margin-bottom:10px;">&#9998; Fill in the gap</div>
+    <div style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;color:#333333;margin-bottom:16px;line-height:1.5;">Trace the vowel-counting program from Pattern 1 using the word <strong>&ldquo;GCSE&rdquo;</strong>. What is the final value of <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">count</code>?</div>
+
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;margin-bottom:16px;overflow-x:auto;">
+      <code style="font-family:'Courier New',Courier,monospace;font-size:13pt;line-height:1.8;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#fab387;">word</span>   <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"GCSE"</span>            <span style="color:#6c7086;"># G, C, S, E</span>
+<span style="color:#fab387;">vowels</span> <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"aeiouAEIOU"</span>
+<span style="color:#fab387;">count</span>  <span style="color:#89dceb;">=</span> <span style="color:#b5cea8;">0</span>
+<span style="color:#cba6f7;">for</span> <span style="color:#fab387;">char</span> <span style="color:#cba6f7;">in</span> <span style="color:#fab387;">word</span><span style="color:#89dceb;">:</span>
+    <span style="color:#cba6f7;">if</span> <span style="color:#fab387;">char</span> <span style="color:#cba6f7;">in</span> <span style="color:#fab387;">vowels</span><span style="color:#89dceb;">:</span>
+        <span style="color:#fab387;">count</span> <span style="color:#89dceb;">+=</span> <span style="color:#b5cea8;">1</span>
+<span style="color:#6c7086;"># Final count = </span><span style="background:#3d3d5c;padding:2px 8px;border-radius:4px;color:#fab387;font-weight:700;">&#9744; &nbsp;&nbsp;&nbsp;&nbsp;</span></code>
+    </div>
+
+    <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#555555;margin-bottom:10px;">Choose the correct final value of <code style="font-family:'Courier New',monospace;">count</code>:</div>
+    <input type="radio" id="q8_a" name="q8"><input type="radio" id="q8_b" name="q8"><input type="radio" id="q8_c" name="q8"><input type="radio" id="q8_d" name="q8">
+    <div class="qbox8">
+      <label for="q8_a" class="word-chip">0</label>
+      <label for="q8_b" class="word-chip">2</label>
+      <label for="q8_c" class="word-chip">4</label>
+      <label for="q8_d" class="word-chip">1</label>
+      <div class="fb fb-ok fb8-ok">
+        &#10003; Correct! The word is <strong>&ldquo;GCSE&rdquo;</strong>. Let&rsquo;s check each character against <code style="font-family:'Courier New',monospace;">"aeiouAEIOU"</code>: G &mdash; not a vowel. C &mdash; not a vowel. S &mdash; not a vowel. E &mdash; <strong>vowel! (count = 1)</strong>. Final answer: <strong>1</strong>.
+        <div class="reveal-correct">
+          <div style="overflow-x:auto;margin-top:10px;">
+            <table style="border-collapse:collapse;font-family:'Lato',sans-serif;font-size:13pt;">
+              <tr><th style="background:#007BA6;color:#fff;padding:7px 12px;border:1px solid #007BA6;">char</th><th style="background:#007BA6;color:#fff;padding:7px 12px;border:1px solid #007BA6;">In vowels?</th><th style="background:#007BA6;color:#fff;padding:7px 12px;border:1px solid #007BA6;">count</th></tr>
+              <tr><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;font-family:'Courier New',monospace;">G</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;color:#C62828;">&#10007; No</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;">0</td></tr>
+              <tr style="background:#f9f9f9;"><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;font-family:'Courier New',monospace;">C</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;color:#C62828;">&#10007; No</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;">0</td></tr>
+              <tr><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;font-family:'Courier New',monospace;">S</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;color:#C62828;">&#10007; No</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;">0</td></tr>
+              <tr style="background:#e8f5e9;"><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;font-family:'Courier New',monospace;font-weight:700;color:#1b5e20;">E</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;color:#1b5e20;font-weight:700;">&#10003; Yes</td><td style="padding:7px 12px;border:1px solid #d0d0d0;text-align:center;font-weight:700;color:#1b5e20;">1</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="fb fb-bad fb8-bad">&#10007; 0 would be correct only if there were no vowels in &ldquo;GCSE&rdquo;. Check the last character: <strong>&lsquo;E&rsquo;</strong> is in <code style="font-family:'Courier New',monospace;">"aeiouAEIOU"</code>, so it is a vowel and <code style="font-family:'Courier New',monospace;">count</code> increases to <strong>1</strong>.</div>
+      <div class="fb fb-bad fb8-bad2">&#10007; 2 would mean there are two vowels. Check each character: G &mdash; no, C &mdash; no, S &mdash; no, E &mdash; <strong>yes</strong>. Only one vowel. Final <code style="font-family:'Courier New',monospace;">count = 1</code>.</div>
+      <div class="fb fb-bad fb8-bad3">&#10007; 4 is the <em>length</em> of &ldquo;GCSE&rdquo;, not the vowel count. Only <strong>&lsquo;E&rsquo;</strong> is a vowel. The other three characters (G, C, S) are consonants. Final <code style="font-family:'Courier New',monospace;">count = 1</code>.</div>
+    </div>
+  </div>
+
+  <!-- Q9 MCQ — exam style -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#C62828;margin-bottom:10px;">&#9998; Exam-style question</div>
+    <div style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;color:#333333;margin-bottom:14px;line-height:1.5;">A programmer wants to check whether a user&rsquo;s email address contains an &lsquo;@&rsquo; symbol. Which of the following correctly checks this and prints an appropriate message?</div>
+    <input type="radio" id="q9_a" name="q9"><input type="radio" id="q9_b" name="q9"><input type="radio" id="q9_c" name="q9"><input type="radio" id="q9_d" name="q9">
+    <div class="qbox9">
+      <label for="q9_a" class="opt"><code style="font-family:'Courier New',monospace;">if email.find("@") == True:</code></label>
+      <label for="q9_b" class="opt"><code style="font-family:'Courier New',monospace;">if "@" in email:</code></label>
+      <label for="q9_c" class="opt"><code style="font-family:'Courier New',monospace;">if email.count("@") == "@":</code></label>
+      <label for="q9_d" class="opt"><code style="font-family:'Courier New',monospace;">if email == "@":</code></label>
+      <div class="fb fb-ok fb9-ok">&#10003; Correct! <code style="font-family:'Courier New',monospace;">if "@" in email:</code> is the cleanest and most Pythonic way to check whether a substring (or character) appears inside a string. The <code style="font-family:'Courier New',monospace;">in</code> keyword returns <code style="font-family:'Courier New',monospace;">True</code> if the character is found, and <code style="font-family:'Courier New',monospace;">False</code> otherwise. This works perfectly as an <code style="font-family:'Courier New',monospace;">if</code> condition.</div>
+      <div class="fb fb-bad fb9-bad">&#10007; <code style="font-family:'Courier New',monospace;">.find()</code> returns the <strong>index</strong> (an integer) of the first match, or <strong>&minus;1</strong> if not found — it does not return <code style="font-family:'Courier New',monospace;">True</code> or <code style="font-family:'Courier New',monospace;">False</code>. Comparing it to <code style="font-family:'Courier New',monospace;">True</code> will not work reliably. The correct approach is <code style="font-family:'Courier New',monospace;">if "@" in email:</code>.</div>
+      <div class="fb fb-bad fb9-bad2">&#10007; <code style="font-family:'Courier New',monospace;">.count()</code> returns an integer (how many times &lsquo;@&rsquo; appears). Comparing an integer to the string <code style="font-family:'Courier New',monospace;">"@"</code> will always be <code style="font-family:'Courier New',monospace;">False</code> because they are different types. The correct approach is <code style="font-family:'Courier New',monospace;">if "@" in email:</code>.</div>
+      <div class="fb fb-bad fb9-bad3">&#10007; <code style="font-family:'Courier New',monospace;">if email == "@":</code> checks whether the entire email address <em>is</em> the string <strong>&ldquo;@&rdquo;</strong>, not whether it <em>contains</em> &lsquo;@&rsquo;. This would only ever be True for a one-character string &ldquo;@&rdquo;. The correct approach is <code style="font-family:'Courier New',monospace;">if "@" in email:</code>.</div>
+    </div>
+  </div>
+
+  <!-- Q10 FITG — hardest question -->
+  <div style="background:#fafafa;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-top:20px;">
+    <div style="font-family:'Lato',sans-serif;font-size:11pt;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#C62828;margin-bottom:10px;">&#9998; Exam-style question — trace this code</div>
+    <div style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;color:#333333;margin-bottom:16px;line-height:1.5;">Trace the code below step by step. What is the final value of <code style="font-family:'Courier New',monospace;background:#f0f0f0;padding:1px 6px;border-radius:3px;">result</code>?</div>
+
+    <div style="background:#1e1e2e;border-radius:6px;padding:16px 20px;margin-bottom:16px;overflow-x:auto;">
+      <code style="font-family:'Courier New',Courier,monospace;font-size:13pt;line-height:1.8;color:#cdd6f4;white-space:pre;display:block;"><span style="color:#fab387;">text</span>   <span style="color:#89dceb;">=</span> <span style="color:#a6e3a1;">"Hello"</span>
+<span style="color:#fab387;">result</span> <span style="color:#89dceb;">=</span> <span style="color:#fab387;">text</span>[<span style="color:#b5cea8;">1</span>:<span style="color:#b5cea8;">4</span>].<span style="color:#89b4fa;">upper</span>() <span style="color:#89dceb;">+</span> <span style="color:#fab387;">text</span>[<span style="color:#b5cea8;">0</span>]
+
+<span style="color:#6c7086;"># result = </span><span style="background:#3d3d5c;padding:2px 8px;border-radius:4px;color:#fab387;font-weight:700;">&#9744; &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></code>
+    </div>
+
+    <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#555555;margin-bottom:10px;">Work through it step by step, then choose the correct answer:</div>
+    <input type="radio" id="q10_a" name="q10"><input type="radio" id="q10_b" name="q10"><input type="radio" id="q10_c" name="q10"><input type="radio" id="q10_d" name="q10">
+    <div class="qbox10">
+      <label for="q10_a" class="word-chip">"helloH"</label>
+      <label for="q10_b" class="word-chip">"ELLOH"</label>
+      <label for="q10_c" class="word-chip">"ELLH"</label>
+      <label for="q10_d" class="word-chip">"ELLoH"</label>
+      <div class="fb fb-ok fb10-ok">
+        &#10003; Correct! Let&rsquo;s trace it step by step:<br>
+        Step 1: <code style="font-family:'Courier New',monospace;">text[1:4]</code> = characters at indices 1, 2, 3 = <strong>&ldquo;ell&rdquo;</strong><br>
+        Step 2: <code style="font-family:'Courier New',monospace;">"ell".upper()</code> = <strong>&ldquo;ELL&rdquo;</strong><br>
+        Step 3: <code style="font-family:'Courier New',monospace;">text[0]</code> = &lsquo;H&rsquo; (the character at index 0)<br>
+        Step 4: <code style="font-family:'Courier New',monospace;">"ELL" + "H"</code> = <strong>&ldquo;ELLH&rdquo;</strong>
+        <div class="reveal-correct">
+          <div style="margin-top:8px;font-family:'Lato',sans-serif;font-size:13pt;color:#1b5e20;line-height:1.7;">Key insight: <code style="font-family:'Courier New',monospace;">.upper()</code> is applied only to the slice <code style="font-family:'Courier New',monospace;">text[1:4]</code>, not to the whole string. Then <code style="font-family:'Courier New',monospace;">text[0]</code> = &lsquo;H&rsquo; (already upper case in the original) is appended at the end.</div>
+        </div>
+      </div>
+      <div class="fb fb-bad fb10-bad">&#10007; <strong>&ldquo;helloH&rdquo;</strong> would suggest no slicing or upper-casing happened. In fact <code style="font-family:'Courier New',monospace;">text[1:4]</code> gives <strong>&ldquo;ell&rdquo;</strong> (not the whole word), and <code style="font-family:'Courier New',monospace;">.upper()</code> converts it to <strong>&ldquo;ELL&rdquo;</strong>. Adding <code style="font-family:'Courier New',monospace;">text[0]</code> = &lsquo;H&rsquo; gives <strong>&ldquo;ELLH&rdquo;</strong>.</div>
+      <div class="fb fb-bad fb10-bad2">&#10007; <strong>&ldquo;ELLOH&rdquo;</strong> includes the &lsquo;o&rsquo; at index 4, but <code style="font-family:'Courier New',monospace;">text[1:4]</code> stops <em>before</em> index 4, so the character at position 4 (&lsquo;o&rsquo;) is <strong>not</strong> included. The slice gives <strong>&ldquo;ell&rdquo;</strong>, upper-cased to <strong>&ldquo;ELL&rdquo;</strong>. Then adding &lsquo;H&rsquo; gives <strong>&ldquo;ELLH&rdquo;</strong>.</div>
+      <div class="fb fb-bad fb10-bad3">&#10007; <strong>&ldquo;ELLoH&rdquo;</strong> would suggest the &lsquo;o&rsquo; was included without being upper-cased. But <code style="font-family:'Courier New',monospace;">text[1:4]</code> does not include index 4 at all. The slice is <strong>&ldquo;ell&rdquo;</strong>, upper-cased to <strong>&ldquo;ELL&rdquo;</strong>, then &lsquo;H&rsquo; appended: <strong>&ldquo;ELLH&rdquo;</strong>.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     SUMMARY
+══════════════════════════════════════════════ -->
+<div>
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:14px;border-bottom:2px solid #007BA6;">
+    <div style="min-width:36px;height:36px;border-radius:50%;background:#007BA6;color:#fff;font-family:'Lato',sans-serif;font-size:16pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">&#10003;</div>
+    <div style="font-family:'Lato',sans-serif;font-size:18pt;font-weight:700;color:#007BA6;">Summary</div>
+  </div>
+
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;color:#333333;line-height:1.65;margin:0;">Excellent work &mdash; you have completed the pre-learning for this topic! Here is a complete reference summary of everything you need to know about string manipulation in Python for your Edexcel 4CP0 exam.</p>
+  </div>
+
+  <!-- Key terms grid -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-bottom:16px;">
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">String</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">A sequence of characters stored as a single value. Defined using single or double quote marks in Python.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">Zero-based indexing</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">The first character is at index <strong>0</strong>. The last character of a string of length <em>n</em> is at index <em>n&nbsp;&minus;&nbsp;1</em>.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">len(s)</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Returns the number of characters in the string <em>s</em>. Works on any string, including empty strings.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">s[start:end]</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Slicing — extracts characters from index <em>start</em> up to but <strong>not including</strong> index <em>end</em>.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">.upper() / .lower()</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Returns a new string with all characters in upper or lower case. Used for <strong>case-insensitive comparison</strong>.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">.replace(a, b)</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Returns a new string where all occurrences of <em>a</em> are replaced with <em>b</em>. Original string unchanged.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">.count(x)</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Returns how many times the character or substring <em>x</em> appears in the string.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">str() / int()</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;"><code style="font-family:'Courier New',monospace;">str()</code> converts a number to a string; <code style="font-family:'Courier New',monospace;">int()</code> converts a digit string to an integer. Required before concatenating numbers with strings.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">Immutability</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Strings cannot be changed in place. Methods return a <strong>new</strong> string. Store the result back if you want to keep it: <code style="font-family:'Courier New',monospace;">s = s.upper()</code>.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">for char in s:</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Iterates through every character in the string one at a time. Standard pattern for processing strings character by character.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">"x" in s</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">Returns <code style="font-family:'Courier New',monospace;">True</code> if character or substring &ldquo;x&rdquo; is found anywhere in string <em>s</em>. Clean alternative to <code style="font-family:'Courier New',monospace;">.find()</code> in conditions.</div>
+    </div>
+    <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:14px 16px;">
+      <div style="font-family:'Courier New',monospace;font-size:13pt;font-weight:700;color:#C62828;margin-bottom:4px;">Concatenation (+)</div>
+      <div style="font-family:'Lato',sans-serif;font-size:13pt;color:#333333;">The <code style="font-family:'Courier New',monospace;">+</code> operator joins two strings. <strong>Both operands must be strings</strong> — use <code style="font-family:'Courier New',monospace;">str()</code> to convert numbers first.</div>
+    </div>
+  </div>
+
+  <!-- Quick reference: common string operations -->
+  <div style="background:#ffffff;border:1px solid #d0d0d0;border-radius:6px;padding:18px 22px;margin-bottom:16px;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:12px;">Exam quick-reference &mdash; string operations at a glance</div>
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-family:'Lato',sans-serif;font-size:13pt;">
+        <tr>
+          <th style="background:#007BA6;color:#fff;padding:8px 14px;text-align:left;border:1px solid #007BA6;">Task</th>
+          <th style="background:#007BA6;color:#fff;padding:8px 14px;text-align:left;border:1px solid #007BA6;">Python code</th>
+          <th style="background:#007BA6;color:#fff;padding:8px 14px;text-align:left;border:1px solid #007BA6;">Example result</th>
+        </tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;">Get the length</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">len("Hello")</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">5</td></tr>
+        <tr style="background:#f9f9f9;"><td style="padding:8px 14px;border:1px solid #d0d0d0;">Get first character</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">s[0]</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">'H'</td></tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;">Get last character</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">s[-1] &nbsp;or&nbsp; s[len(s)-1]</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">'o'</td></tr>
+        <tr style="background:#f9f9f9;"><td style="padding:8px 14px;border:1px solid #d0d0d0;">Get first 3 characters</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">s[0:3] &nbsp;or&nbsp; s[:3]</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">'Hel'</td></tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;">Convert to upper case</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">s.upper()</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">'HELLO'</td></tr>
+        <tr style="background:#f9f9f9;"><td style="padding:8px 14px;border:1px solid #d0d0d0;">Check for substring</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"ell" in s</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">True</td></tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;">Count occurrences</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">s.count("l")</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">2</td></tr>
+        <tr style="background:#f9f9f9;"><td style="padding:8px 14px;border:1px solid #d0d0d0;">Join string + number</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"Score: " + str(10)</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">'Score: 10'</td></tr>
+        <tr><td style="padding:8px 14px;border:1px solid #d0d0d0;">Remove spaces</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">"  hi  ".strip()</td><td style="padding:8px 14px;border:1px solid #d0d0d0;font-family:'Courier New',monospace;">'hi'</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- In your lesson -->
+  <div style="border-left:4px solid #007BA6;background:#e3f2fd;padding:14px 18px;border-radius:0 6px 6px 0;margin:14px 0;">
+    <div style="font-family:'Lato',sans-serif;font-size:12pt;font-weight:700;color:#007BA6;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">In your lesson you will&hellip;</div>
+    <ul style="font-family:'Lato',sans-serif;font-size:14pt;color:#0d47a1;line-height:1.8;padding-left:1.4em;margin:0;">
+      <li>Write programs from scratch that use indexing, slicing, and string methods to solve problems</li>
+      <li>Trace programs containing string operations, completing trace tables step by step</li>
+      <li>Practise exam-style questions that ask you to predict output or correct errors in string manipulation code</li>
+      <li>Combine <code style="font-family:'Courier New',monospace;">len()</code>, slicing, and methods in programs that validate and process user input</li>
+    </ul>
+  </div>
+
+  <!-- Closing strip -->
+  <div style="border-left:4px solid #00796B;background:#e8f5e9;padding:12px 16px;border-radius:0 6px 6px 0;margin:14px 0;">
+    <p style="font-family:'Lato',sans-serif;font-size:14pt;font-weight:700;font-style:italic;color:#00796B;line-height:1.6;margin:0;">Well done for completing the pre-learning! Come to your lesson ready to use <code style="font-family:'Courier New',monospace;">len()</code>, indexing, slicing, and string methods confidently, trace programs that process strings character by character, and explain why you must use <code style="font-family:'Courier New',monospace;">str()</code> before concatenating a number with a string &mdash; all key demands in the Edexcel 4CP0 exam.</p>
+  </div>
+</div>
+
+  </div>
+</div>
+</body>
+</html>
